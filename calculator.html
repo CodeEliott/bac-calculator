@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Calculateur de moyenne</title>
+<link rel="stylesheet" href="themes.css" />
+<script src="theme.js"></script>
+<script src="i18n.js" defer></script>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    padding: 48px 20px 120px;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; }
+
+  header { margin-bottom: 40px; }
+  h1 {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    margin: 0 0 6px;
+  }
+  .sub {
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .back {
+    display: inline-block;
+    color: var(--muted);
+    font-size: 13px;
+    text-decoration: none;
+    margin-bottom: 18px;
+    transition: color 0.15s ease;
+  }
+  .back:hover { color: var(--ink); }
+
+  .group { margin-top: 32px; }
+  .group-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin: 0 0 12px;
+    font-weight: 500;
+  }
+  .group-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin: -8px 0 12px;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px 16px;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .row:last-child { border-bottom: none; }
+  .name {
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .name .emoji {
+    display: inline-block;
+    width: 1.4em;
+    margin-right: 2px;
+    font-size: 15px;
+  }
+  .coef {
+    font-size: 12px;
+    color: var(--muted);
+    text-align: right;
+  }
+  .coef .sens { opacity: 0.7; }
+  .coef .sep { opacity: 0.4; margin: 0 4px; }
+
+  .slider-wrap {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr 110px;
+    align-items: center;
+    gap: 18px;
+    margin-top: 8px;
+  }
+  .grade {
+    font-variant-numeric: tabular-nums;
+    font-size: 15px;
+    font-weight: 600;
+    text-align: right;
+    color: var(--ink);
+    display: flex;
+    align-items: baseline;
+    justify-content: flex-end;
+    gap: 2px;
+  }
+  .grade input.num {
+    width: 64px;
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 4px 8px;
+    font: inherit;
+    color: inherit;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    -moz-appearance: textfield;
+  }
+  .grade input.num::-webkit-outer-spin-button,
+  .grade input.num::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .grade input.num:focus { outline: none; border-color: var(--accent); }
+  .grade .out-of { color: var(--muted); font-weight: 400; font-size: 13px; }
+
+  /* Slider */
+  input[type=range] {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; background: transparent; height: 28px;
+    margin: 0; cursor: pointer;
+  }
+  input[type=range]::-webkit-slider-runnable-track {
+    height: 6px;
+    background: linear-gradient(to right,
+      var(--accent) 0%, var(--accent) var(--pct, 50%),
+      var(--rail) var(--pct, 50%), var(--rail) 100%);
+    border-radius: 3px;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 22px; height: 22px;
+    background: var(--surface); border: 2px solid var(--accent);
+    border-radius: 50%; margin-top: -8px; cursor: grab;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+    transition: transform 0.1s ease;
+  }
+  input[type=range]:active::-webkit-slider-thumb { transform: scale(1.15); cursor: grabbing; }
+  input[type=range]::-moz-range-track { height: 6px; background: var(--rail); border-radius: 3px; }
+  input[type=range]::-moz-range-progress { height: 6px; background: var(--accent); border-radius: 3px; }
+  input[type=range]::-moz-range-thumb {
+    width: 22px; height: 22px;
+    background: var(--surface); border: 2px solid var(--accent);
+    border-radius: 50%; cursor: grab;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+  }
+
+  /* Bonus options */
+  .bonus-row { padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .bonus-row:last-child { border-bottom: none; }
+  .bonus-toggle {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .bonus-toggle input[type=checkbox] {
+    width: 18px; height: 18px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  .bonus-toggle .bonus-name { font-size: 14px; font-weight: 500; }
+  .bonus-toggle .bonus-meta { font-size: 11px; color: var(--muted); }
+  .bonus-slider-wrap {
+    margin-top: 10px;
+    display: grid;
+    grid-template-columns: 1fr 110px;
+    align-items: center;
+    gap: 18px;
+    padding-left: 30px;
+  }
+  .bonus-slider-wrap[hidden] { display: none; }
+  .bonus-contrib {
+    font-size: 11px; color: var(--muted);
+    margin-top: 4px; padding-left: 30px;
+    font-variant-numeric: tabular-nums;
+  }
+  .bonus-contrib[hidden] { display: none; }
+
+  /* Summary */
+  .summary {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+    padding: 18px 20px;
+    backdrop-filter: blur(10px);
+  }
+  .summary-inner {
+    max-width: 720px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px;
+  }
+  .avg-label {
+    font-size: 11px; text-transform: uppercase;
+    letter-spacing: 0.08em; color: var(--muted);
+    margin-bottom: 2px;
+  }
+  .avg-value {
+    font-size: 28px; font-weight: 600;
+    font-variant-numeric: tabular-nums; letter-spacing: -0.01em;
+  }
+  .avg-value .of { font-size: 16px; color: var(--muted); font-weight: 400; }
+  .avg-bonus {
+    display: inline-block; font-size: 12px;
+    color: var(--good); margin-left: 8px;
+    font-weight: 500; vertical-align: middle;
+  }
+  .avg-bonus.zero { display: none; }
+  .mention {
+    font-size: 13px; font-weight: 500;
+    padding: 6px 12px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--bg);
+    white-space: nowrap;
+  }
+  .mention.tb { color: var(--good); border-color: var(--good); }
+  .mention.b  { color: var(--good); border-color: var(--good); opacity: 0.85; }
+  .mention.ab { color: var(--mid);  border-color: var(--mid);  }
+  .mention.passable { color: var(--muted); }
+  .mention.refuse   { color: var(--bad); border-color: var(--bad); }
+  .reset {
+    background: none; border: none;
+    color: var(--muted); font-size: 12px;
+    cursor: pointer; padding: 6px 10px; border-radius: 6px;
+  }
+  .reset:hover { color: var(--ink); background: var(--line); }
+</style>
+</head>
+<body class="has-summary">
+<div class="wrap">
+  <a class="back" href="index.html" data-i18n="btn.back">← Changer d'examen</a>
+  <header>
+    <h1 id="exam-title">Calculateur de moyenne</h1>
+    <div class="sub" id="exam-sub"></div>
+  </header>
+
+  <div id="groups"></div>
+</div>
+
+<div class="summary">
+  <div class="summary-inner">
+    <div>
+      <div class="avg-label" data-i18n="lbl.moyenne">Moyenne</div>
+      <div class="avg-value"><span id="avg">0</span><span class="of" id="of"> / 20</span><span id="avg-bonus" class="avg-bonus zero">+0,00 bonus</span></div>
+    </div>
+    <div id="mention" class="mention passable">—</div>
+    <button class="reset" id="reset" data-i18n="btn.reset">Réinitialiser</button>
+  </div>
+</div>
+
+<script src="exams.js"></script>
+<script>
+(function () {
+  const DEFAULT_SCALE = { min: 0, max: 20, step: 0.5 };
+
+  // ─── Pick exam from URL ─────────────────────────────────────────
+  const examKey = new URLSearchParams(location.search).get('exam') || 'bac-general';
+  const exam = window.EXAMS[examKey] || window.EXAMS['bac-general'];
+
+  const examScale = exam.scale || DEFAULT_SCALE;
+  const mode = exam.mode || 'weighted-avg';
+  const displayScale = exam.displayScale || examScale;
+  const displayDecimals = displayScale.decimals ?? 2;
+
+  // Bonus options only make sense for /20 weighted-avg exams
+  const supportsBonus = mode === 'weighted-avg'
+    && examScale.min === 0 && examScale.max === 20
+    && exam.bonusOptions && exam.bonusOptions.length;
+
+  // ─── Title / subtitle ───────────────────────────────────────────
+  document.title = exam.title + ' — ' + (window.i18n ? window.i18n.t('app.title') : 'Calculateur');
+  document.getElementById('exam-title').textContent = exam.title;
+  document.getElementById('exam-sub').textContent = exam.subtitle || '';
+
+  // ─── Build group sections ───────────────────────────────────────
+  const groupsRoot = document.getElementById('groups');
+  exam.groups.forEach(g => {
+    const section = document.createElement('section');
+    section.className = 'group';
+    section.id = 'grp-' + g.id;
+    section.innerHTML = `<h2 class="group-title">${g.label}</h2>`;
+    groupsRoot.appendChild(section);
+  });
+  if (supportsBonus) {
+    const section = document.createElement('section');
+    section.className = 'group';
+    section.id = 'grp-bonus';
+    section.innerHTML = `
+      <h2 class="group-title" data-i18n="opt.section">Options facultatives</h2>
+      <div class="group-sub" data-i18n="opt.help"></div>
+    `;
+    groupsRoot.appendChild(section);
+  }
+
+  const subjects = exam.subjects.map(s => ({ ...s, group: 'grp-' + s.group }));
+
+  const STORAGE_KEY = 'moyenne-calc-' + examKey + '-v2';
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+  if (!saved._opts) saved._opts = {};
+  const activeOpts = saved._opts;
+
+  function scaleOf(s) { return s.scale || examScale; }
+  function midOf(sc) { return (sc.min + sc.max) / 2; }
+
+  function fmt(n, d) {
+    return n.toFixed(d).replace('.', ',');
+  }
+  function setSliderFill(r, sc) {
+    const v = parseFloat(r.value);
+    const pct = ((v - sc.min) / (sc.max - sc.min)) * 100;
+    r.style.setProperty('--pct', pct + '%');
+  }
+  function clamp(v, sc) {
+    return Math.max(sc.min, Math.min(sc.max, v));
+  }
+
+  function persist() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+  }
+
+  function setSubjectValue(id, val, source) {
+    const s = subjects.find(x => x.id === id);
+    const sc = scaleOf(s);
+    val = clamp(val, sc);
+    const slider = document.querySelector(`input[data-id="${id}"]`);
+    const num    = document.querySelector(`input[data-num-id="${id}"]`);
+    slider.value = val;
+    setSliderFill(slider, sc);
+    if (source !== 'num') num.value = (sc.step >= 1) ? Math.round(val) : val.toFixed(1);
+    saved[id] = val;
+    persist();
+    compute();
+  }
+
+  function setOptValue(id, val, source) {
+    const sc = DEFAULT_SCALE; // bonus options use /20
+    val = clamp(val, sc);
+    const slider = document.querySelector(`input[data-opt-grade="${id}"]`);
+    const num    = document.querySelector(`input[data-opt-num="${id}"]`);
+    slider.value = val;
+    setSliderFill(slider, sc);
+    if (source !== 'num') num.value = val.toFixed(1);
+    activeOpts[id] = val;
+    persist();
+    compute();
+  }
+
+  function render() {
+    // Regular subjects
+    subjects.forEach(s => {
+      const sc = scaleOf(s);
+      const initial = saved[s.id] ?? midOf(sc);
+      const numFmt = (sc.step >= 1) ? Math.round(initial) : initial.toFixed(1);
+      const row = document.createElement('div');
+      row.className = 'row';
+      row.innerHTML = `
+        <div class="name"><span class="emoji">${s.emoji || ''}</span> ${s.name}</div>
+        <div class="coef">coef. ${s.coef}<span class="sep">·</span><span class="sens" id="sens-${s.id}">+0,00/pt</span></div>
+        <div class="slider-wrap">
+          <input type="range" min="${sc.min}" max="${sc.max}" step="${sc.step}" value="${initial}" data-id="${s.id}" />
+          <div class="grade">
+            <input type="number" class="num" min="${sc.min}" max="${sc.max}" step="${sc.step}" value="${numFmt}" data-num-id="${s.id}" />
+            <span class="out-of"> / ${sc.max}</span>
+          </div>
+        </div>
+      `;
+      document.getElementById(s.group).appendChild(row);
+    });
+
+    document.querySelectorAll('input[type=range][data-id]').forEach(r => {
+      const s = subjects.find(x => x.id === r.dataset.id);
+      setSliderFill(r, scaleOf(s));
+      r.addEventListener('input', (e) => {
+        setSubjectValue(e.target.dataset.id, parseFloat(e.target.value), 'slider');
+      });
+    });
+    document.querySelectorAll('input.num[data-num-id]').forEach(n => {
+      n.addEventListener('input', (e) => {
+        const v = parseFloat(e.target.value);
+        if (!isNaN(v)) setSubjectValue(e.target.dataset.numId, v, 'num');
+      });
+    });
+
+    // Bonus options
+    if (supportsBonus) {
+      const bonusGroup = document.getElementById('grp-bonus');
+      exam.bonusOptions.forEach(opt => {
+        const isActive = opt.id in activeOpts;
+        const grade = isActive ? activeOpts[opt.id] : 10;
+        const row = document.createElement('div');
+        row.className = 'bonus-row';
+        row.innerHTML = `
+          <label class="bonus-toggle">
+            <input type="checkbox" data-opt-toggle="${opt.id}" ${isActive ? 'checked' : ''} />
+            <span class="bonus-name"><span class="emoji">${opt.emoji}</span> ${opt.name}</span>
+            <span class="bonus-meta">bonus ×${opt.coef}</span>
+          </label>
+          <div class="bonus-slider-wrap" ${isActive ? '' : 'hidden'}>
+            <input type="range" min="0" max="20" step="0.5" value="${grade}" data-opt-grade="${opt.id}" />
+            <div class="grade">
+              <input type="number" class="num" min="0" max="20" step="0.5" value="${grade.toFixed(1)}" data-opt-num="${opt.id}" />
+              <span class="out-of"> / 20</span>
+            </div>
+          </div>
+          <div class="bonus-contrib" id="contrib-${opt.id}" ${isActive ? '' : 'hidden'}>—</div>
+        `;
+        bonusGroup.appendChild(row);
+      });
+
+      document.querySelectorAll('input[data-opt-toggle]').forEach(cb => {
+        cb.addEventListener('change', (e) => {
+          const id = e.target.dataset.optToggle;
+          const wrap = e.target.closest('.bonus-row').querySelector('.bonus-slider-wrap');
+          const contrib = e.target.closest('.bonus-row').querySelector('.bonus-contrib');
+          if (e.target.checked) {
+            activeOpts[id] = activeOpts[id] ?? 10;
+            wrap.hidden = false; contrib.hidden = false;
+          } else {
+            delete activeOpts[id];
+            wrap.hidden = true; contrib.hidden = true;
+          }
+          persist(); compute();
+        });
+      });
+      document.querySelectorAll('input[type=range][data-opt-grade]').forEach(r => {
+        setSliderFill(r, DEFAULT_SCALE);
+        r.addEventListener('input', (e) => {
+          setOptValue(e.target.dataset.optGrade, parseFloat(e.target.value), 'slider');
+        });
+      });
+      document.querySelectorAll('input.num[data-opt-num]').forEach(n => {
+        n.addEventListener('input', (e) => {
+          const v = parseFloat(e.target.value);
+          if (!isNaN(v)) setOptValue(e.target.dataset.optNum, v, 'num');
+        });
+      });
+    }
+  }
+
+  function compute() {
+    let result, totalCoef = 0;
+
+    if (mode === 'sum') {
+      result = 0;
+      subjects.forEach(s => {
+        const v = parseFloat(document.querySelector(`input[data-id="${s.id}"]`).value);
+        result += v;
+        totalCoef += (s.coef || 1);
+      });
+    } else { // weighted-avg
+      let num = 0;
+      subjects.forEach(s => {
+        const v = parseFloat(document.querySelector(`input[data-id="${s.id}"]`).value);
+        const c = s.coef || 1;
+        num += v * c;
+        totalCoef += c;
+      });
+      result = totalCoef > 0 ? num / totalCoef : 0;
+    }
+
+    // Bonus (only for /20 weighted-avg)
+    let bonusPts = 0;
+    if (supportsBonus && exam.bonusOptions) {
+      exam.bonusOptions.forEach(opt => {
+        const contribEl = document.getElementById('contrib-' + opt.id);
+        if (opt.id in activeOpts) {
+          const g = activeOpts[opt.id];
+          const pts = Math.max(0, g - 10) * opt.coef;
+          bonusPts += pts;
+          if (contribEl) {
+            const deltaAvg = totalCoef > 0 ? pts / totalCoef : 0;
+            contribEl.textContent = pts > 0
+              ? `+${fmt(pts, 1)} pts → +${fmt(deltaAvg, 2)} sur la moyenne`
+              : `0 pt (note ≤ 10, pas de bonus)`;
+          }
+        }
+      });
+      if (totalCoef > 0) result = result + bonusPts / totalCoef;
+    }
+
+    // Display
+    document.getElementById('avg').textContent = fmt(result, displayDecimals);
+    document.getElementById('of').textContent = ' / ' + displayScale.max;
+
+    const bonusEl = document.getElementById('avg-bonus');
+    if (bonusPts > 0 && totalCoef > 0) {
+      bonusEl.textContent = `+${fmt(bonusPts / totalCoef, 2)} bonus`;
+      bonusEl.classList.remove('zero');
+    } else {
+      bonusEl.classList.add('zero');
+    }
+
+    // Sensitivity per subject
+    subjects.forEach(s => {
+      const el = document.getElementById('sens-' + s.id);
+      if (!el) return;
+      const c = s.coef || 1;
+      let sens;
+      if (mode === 'sum') sens = 1; // +1 in subject = +1 in total
+      else sens = totalCoef > 0 ? c / totalCoef : 0;
+      el.textContent = '+' + fmt(sens, 2) + '/pt';
+    });
+
+    // Mention
+    const m = document.getElementById('mention');
+    m.className = 'mention';
+    const hit = exam.mentions.find(x => result >= x.min);
+    if (hit) {
+      const label = hit.key && window.i18n ? window.i18n.t(hit.key) : (hit.label || '');
+      m.textContent = label;
+      m.classList.add(hit.cls);
+    }
+  }
+
+  document.getElementById('reset').addEventListener('click', () => {
+    localStorage.removeItem(STORAGE_KEY);
+    for (const k of Object.keys(saved)) delete saved[k];
+    for (const k of Object.keys(activeOpts)) delete activeOpts[k];
+    saved._opts = activeOpts;
+    document.querySelectorAll('input[type=range][data-id]').forEach(r => {
+      const s = subjects.find(x => x.id === r.dataset.id);
+      const sc = scaleOf(s);
+      r.value = midOf(sc);
+      setSliderFill(r, sc);
+    });
+    document.querySelectorAll('input.num[data-num-id]').forEach(n => {
+      const s = subjects.find(x => x.id === n.dataset.numId);
+      const sc = scaleOf(s);
+      n.value = (sc.step >= 1) ? Math.round(midOf(sc)) : midOf(sc).toFixed(1);
+    });
+    document.querySelectorAll('input[data-opt-toggle]').forEach(cb => { cb.checked = false; });
+    document.querySelectorAll('.bonus-slider-wrap').forEach(w => { w.hidden = true; });
+    document.querySelectorAll('.bonus-contrib').forEach(w => { w.hidden = true; });
+    compute();
+  });
+
+  render();
+  compute();
+
+  // Recompute mention text when language changes (mention keys translate)
+  document.addEventListener('langchange', compute);
+})();
+</script>
+</body>
+</html>

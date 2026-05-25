@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Calculateur de moyenne</title>
+<link rel="stylesheet" href="themes.css" />
+<script src="theme.js"></script>
+<script src="i18n.js" defer></script>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    padding: 48px 20px 120px;
+  }
+  .wrap { max-width: 920px; width: 100%; margin: 0 auto; }
+
+  header { text-align: center; margin-bottom: 56px; }
+  h1 {
+    font-size: 42px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin: 0 0 10px;
+    line-height: 1.1;
+  }
+  .sub {
+    color: var(--muted);
+    font-size: 15px;
+  }
+
+  .theme-section { margin-bottom: 48px; }
+  .theme-title {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    margin: 0 0 16px;
+    font-weight: 500;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 14px;
+  }
+
+  .card {
+    display: block;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 22px 20px;
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    cursor: pointer;
+  }
+  .card:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+  }
+  .card .icon {
+    font-size: 28px;
+    margin-bottom: 10px;
+    display: block;
+    line-height: 1;
+  }
+  .card .title {
+    font-size: 15px;
+    font-weight: 600;
+    margin: 0 0 4px;
+  }
+  .card .meta {
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .card.disabled { opacity: 0.45; pointer-events: none; }
+  .card.disabled::after {
+    content: 'bientôt';
+    display: inline-block;
+    margin-left: 8px;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    border: 1px solid var(--line);
+    padding: 2px 6px;
+    border-radius: 999px;
+    vertical-align: middle;
+  }
+
+  footer {
+    margin-top: 32px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 data-i18n="app.title">Calculateur de moyenne</h1>
+    <div class="sub" data-i18n="app.choose">Choisis ton examen</div>
+  </header>
+
+  <section class="theme-section">
+    <h2 class="theme-title" data-i18n="cat.school">Lycée &amp; Collège</h2>
+    <div class="grid">
+      <a class="card" href="calculator.html?exam=brevet">
+        <span class="icon">🎒</span>
+        <div class="title">Brevet</div>
+        <div class="meta">3ème · DNB</div>
+      </a>
+      <a class="card" href="calculator.html?exam=bac-general">
+        <span class="icon">🎓</span>
+        <div class="title">Bac général</div>
+        <div class="meta">Terminale générale</div>
+      </a>
+      <a class="card" href="calculator.html?exam=bac-techno">
+        <span class="icon">🛠️</span>
+        <div class="title">Bac techno / pro</div>
+        <div class="meta">Technologique &amp; pro</div>
+      </a>
+      <a class="card" href="calculator.html?exam=bfi">
+        <span class="icon">🌍</span>
+        <div class="title">BFI</div>
+        <div class="meta">Bac Français International</div>
+      </a>
+    </div>
+  </section>
+
+  <section class="theme-section">
+    <h2 class="theme-title" data-i18n="cat.postbac">Post-bac</h2>
+    <div class="grid">
+      <a class="card" href="calculator.html?exam=bts">
+        <span class="icon">💼</span>
+        <div class="title">BTS</div>
+        <div class="meta">2 ans · tertiaire ou industriel</div>
+      </a>
+      <a class="card" href="calculator.html?exam=univ">
+        <span class="icon">🏛️</span>
+        <div class="title">Partiels univ.</div>
+        <div class="meta">L1 / L2 / L3</div>
+      </a>
+      <a class="card" href="calculator.html?exam=prepa">
+        <span class="icon">📐</span>
+        <div class="title">Prépa (CPGE)</div>
+        <div class="meta">DS · khôlles · concours blancs</div>
+      </a>
+      <a class="card" href="calculator.html?exam=concours">
+        <span class="icon">🏆</span>
+        <div class="title">Concours grandes écoles</div>
+        <div class="meta">X · Centrale · Mines · HEC</div>
+      </a>
+    </div>
+  </section>
+
+  <section class="theme-section">
+    <h2 class="theme-title" data-i18n="cat.international">Examens internationaux</h2>
+    <div class="grid">
+      <a class="card" href="calculator.html?exam=ib">
+        <span class="icon">🌐</span>
+        <div class="title">IB</div>
+        <div class="meta">International Baccalaureate · /45</div>
+      </a>
+      <a class="card" href="calculator.html?exam=a-levels">
+        <span class="icon">🇬🇧</span>
+        <div class="title">A-Levels</div>
+        <div class="meta">UK · A*–E grading</div>
+      </a>
+      <a class="card" href="calculator.html?exam=sat">
+        <span class="icon">🇺🇸</span>
+        <div class="title">SAT</div>
+        <div class="meta">US college · /1600</div>
+      </a>
+      <a class="card" href="calculator.html?exam=act">
+        <span class="icon">🦅</span>
+        <div class="title">ACT</div>
+        <div class="meta">US college · /36</div>
+      </a>
+    </div>
+  </section>
+
+  <section class="theme-section">
+    <h2 class="theme-title" data-i18n="cat.language">Tests de langues</h2>
+    <div class="grid">
+      <a class="card" href="calculator.html?exam=toefl">
+        <span class="icon">📖</span>
+        <div class="title">TOEFL iBT</div>
+        <div class="meta">/120 · académique</div>
+      </a>
+      <a class="card" href="calculator.html?exam=ielts">
+        <span class="icon">🗣️</span>
+        <div class="title">IELTS</div>
+        <div class="meta">/9 · académique ou général</div>
+      </a>
+      <a class="card" href="calculator.html?exam=toeic">
+        <span class="icon">💬</span>
+        <div class="title">TOEIC</div>
+        <div class="meta">/990 · pro</div>
+      </a>
+    </div>
+  </section>
+
+  <footer data-i18n="footer">prototype eliott</footer>
+</div>
+</body>
+</html>
